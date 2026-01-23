@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>sho1re1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+:root{
+  --bg:#fff;
+  --text:#111;
+  --muted:#666;
+  --border:#eaeaea;
+
+  /* 👇 EDIT POST HEIGHT HERE */
+  --post-height: 1400px;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* ===== HEADER ===== */
+header{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  z-index:10;
+  background:#fff;
+  border-bottom:1px solid var(--border);
+  padding:16px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+header strong{font-size:16px}
+
+header nav a{
+  margin-left:16px;
+  text-decoration:none;
+  color:var(--muted);
+  font-size:14px;
+}
+
+/* ===== HERO EMBED ===== */
+.hero-embed{
+  margin-top:64px;
+  width:100%;
+  height:525px;
+  
+  border-bottom:1px solid var(--border);
+}
+
+.hero-embed iframe{
+  width:100%;
+  height:100%;
+  border:none;
+  display:block;
+}
+
+/* ===== FULL WIDTH SECTION ===== */
+.fullwidth{
+  width:100%;
+}
+
+/* ===== STORIES ===== */
+.stories-embed{
+  width:100%;
+  height:340px;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  overflow:hidden;
+}
+
+.stories-embed iframe{
+  width:100%;
+  height:100%;
+  border:none;
+  display:block;
+}
+
+/* ===== POST EMBED (MANUAL HEIGHT) ===== */
+.post-embed{
+  width:100%;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+
+.post-embed iframe{
+  width:100%;
+  height:var(--post-height);
+  border:none;
+  display:block;
+}
+
+/* ===== ELSEWHERE ===== */
+.elsewhere{
+  max-width:1100px;
+  margin:80px auto 40px;
+  padding:0 20px;
+  border-top:1px solid var(--border);
+}
+
+footer{
+  border-top:1px solid var(--border);
+  padding:40px 20px;
+  text-align:center;
+  color:var(--muted);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <strong>TH.WINK • sho1re1</strong>
+  <nav>
+    <a href="#">Stories</a>
+    <a href="#">Posts</a>
+    <a href="#">About</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero-embed">
+  <iframe src="hero-embed.html" loading="lazy"></iframe>
+</section>
+
+<!-- STORIES -->
+<section class="fullwidth">
+  <div class="stories-embed">
+    <iframe src="story .html" loading="lazy"></iframe>
+  </div>
+</section>
+
+<!-- POST -->
+<section class="fullwidth">
+  <div class="post-embed">
+    <iframe 
+      src="post.html"
+      loading="lazy">
+    </iframe>
+  </div>
+</section>
+
+<section class="elsewhere">
+  <h4>Elsewhere</h4>
+  <ul>
+    <li><a href="#">Instagram</a> — short thoughts</li>
+    <li><a href="#">X</a> — raw ideas</li>
+    <li><a href="#">YouTube</a> — longer explanations</li>
+  </ul>
+</section>
+
+<footer>
+sho1re1 — thinking out loud, publicly
+</footer>
+
+</body>
+</html>
