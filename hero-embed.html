@@ -12,9 +12,10 @@ body{
   margin:0;
   overflow-x:hidden;
   background:white;
+  font-family:system-ui, sans-serif;
 }
 
-/* ===== HERO (FULL VIEWPORT) ===== */
+/* ===== HERO ===== */
 .hero{
   position:relative;
   width:100%;
@@ -26,12 +27,13 @@ body{
   touch-action:pan-y;
 }
 
-/* ===== 3:5 FRAME ===== */
+/* ===== FRAME ===== */
 .frame{
-   /* 👈 keeps 3:5 inside viewport */
-  aspect-ratio:3/ 4;
+  aspect-ratio:3 / 4;
+  width:min(100%, 420px);
   overflow:hidden;
   position:relative;
+  border-radius:12px;
 }
 
 /* ===== TRACK ===== */
@@ -46,6 +48,7 @@ body{
 .slide{
   min-width:100%;
   height:100%;
+  position:relative;
 }
 
 /* ===== IMAGE ===== */
@@ -55,6 +58,19 @@ body{
   object-fit:cover;
   display:block;
 }
+
+/* ===== TITLE OVERLAY ===== */
+.title{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  padding:12px 14px;
+  background:linear-gradient(to top, rgba(0,0,0,.0), transparent);
+  color:white;
+  font-size:14px;
+  font-weight:600;
+}
 </style>
 </head>
 
@@ -62,62 +78,89 @@ body{
 
 <section class="hero" id="hero">
   <div class="frame">
-    <div class="track" id="track">
-
-      <div class="slide">
-        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=2000&auto=format&fit=crop" alt="">
-      </div>
-
-      <div class="slide">
-        <img src="https://images.unsplash.com/photo-1492724441997-5dc865305da7?q=80&w=2000&auto=format&fit=crop" alt="">
-      </div>
-
-      <div class="slide">
-        <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?q=80&w=2000&auto=format&fit=crop" alt="">
-      </div>
-     
-      <div class="slide">
-        <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?q=80&w=2000&auto=format&fit=crop" alt="">
-      </div>
-
-    </div>
+    <div class="track" id="track"></div>
   </div>
 </section>
 
 <script>
-const track = document.getElementById("track");
-const hero = document.getElementById("hero");
-const slides = document.querySelectorAll(".slide");
+/* ===== HARDCODED POSTS (EDIT THIS ONLY) ===== */
+const posts = [
+  { img:"https://i.supaimg.com/b0ea4323-484a-404d-8450-b3a766b6d0cd.png", link:"post1.html", title:"" },
+  { img:"https://images.unsplash.com/photo-1492724441997-5dc865305da7?w=800", link:"post2.html", title:"Post 2" },
+  { img:"https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800", link:"post3.html", title:"Post 3" },
+  { img:"https://images.unsplash.com/photo-1516542076529-1ea3854896f2?w=800", link:"post4.html", title:"Post 4" },
+  { img:"https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800", link:"post5.html", title:"Post 5" },
+  { img:"https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?w=800", link:"post6.html", title:"Post 6" },
+  { img:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800", link:"post7.html", title:"Post 7" },
+  { img:"https://images.unsplash.com/photo-1492724441997-5dc865305da7?w=800", link:"post8.html", title:"Post 8" },
+  { img:"https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800", link:"post9.html", title:"Post 9" },
+  { img:"https://images.unsplash.com/photo-1516542076529-1ea3854896f2?w=800", link:"post10.html", title:"Post 10" },
+  { img:"https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800", link:"post11.html", title:"Post 11" },
+  { img:"https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?w=800", link:"post12.html", title:"Post 12" },
+  { img:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800", link:"post13.html", title:"Post 13" },
+  { img:"https://images.unsplash.com/photo-1492724441997-5dc865305da7?w=800", link:"post14.html", title:"Post 14" },
+  { img:"https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800", link:"post15.html", title:"Post 15" },
+  { img:"https://images.unsplash.com/photo-1516542076529-1ea3854896f2?w=800", link:"post16.html", title:"Post 16" }
+];
 
+const BATCH_SIZE = 8;
+let batchStart = 0;
 let index = 0;
 let startX = 0;
 let currentX = 0;
 let isDragging = false;
-let autoSlide;
+
+const track = document.getElementById("track");
+const hero = document.getElementById("hero");
+
+/* ===== RENDER BATCH ===== */
+function renderBatch(start){
+  track.innerHTML = "";
+  const batch = posts.slice(start, start + BATCH_SIZE);
+
+  batch.forEach(post => {
+    const slide = document.createElement("div");
+    slide.className = "slide";
+
+    slide.innerHTML = `
+      <a href="${post.link}">
+        <img src="${post.img}" alt="">
+        <div class="title">${post.title}</div>
+      </a>
+    `;
+
+    track.appendChild(slide);
+  });
+
+  index = 0;
+  track.style.transition = "none";
+  track.style.transform = "translateX(0%)";
+}
+
+/* ===== LOAD NEXT BATCH ===== */
+function loadNextBatch(){
+  if(batchStart + BATCH_SIZE >= posts.length) return;
+  batchStart += BATCH_SIZE;
+  renderBatch(batchStart);
+}
 
 /* ===== SLIDE CONTROL ===== */
 function goToSlide(i){
-  index = (i + slides.length) % slides.length;
+  const slides = document.querySelectorAll(".slide");
+  if(i < 0) i = 0;
+
+  if(i > slides.length - 1){
+    loadNextBatch();
+    return;
+  }
+
+  index = i;
   track.style.transition = "transform .45s ease";
   track.style.transform = `translateX(-${index * 100}%)`;
 }
 
-/* ===== AUTO SLIDE ===== */
-function startAuto(){
-  autoSlide = setInterval(() => {
-    goToSlide(index + 1);
-  }, 5000);
-}
-
-function stopAuto(){
-  clearInterval(autoSlide);
-}
-
-startAuto();
-
 /* ===== TOUCH ===== */
 hero.addEventListener("touchstart", e => {
-  stopAuto();
   startX = e.touches[0].clientX;
   isDragging = true;
   track.style.transition = "none";
@@ -133,15 +176,16 @@ hero.addEventListener("touchmove", e => {
 hero.addEventListener("touchend", () => {
   isDragging = false;
   const diff = currentX - startX;
-  Math.abs(diff) > 60
-    ? diff < 0 ? goToSlide(index + 1) : goToSlide(index - 1)
-    : goToSlide(index);
-  startAuto();
+
+  if(Math.abs(diff) > 60){
+    diff < 0 ? goToSlide(index + 1) : goToSlide(index - 1);
+  } else {
+    goToSlide(index);
+  }
 });
 
 /* ===== MOUSE ===== */
 hero.addEventListener("mousedown", e => {
-  stopAuto();
   startX = e.clientX;
   isDragging = true;
   track.style.transition = "none";
@@ -158,11 +202,16 @@ window.addEventListener("mouseup", () => {
   if(!isDragging) return;
   isDragging = false;
   const diff = currentX - startX;
-  Math.abs(diff) > 80
-    ? diff < 0 ? goToSlide(index + 1) : goToSlide(index - 1)
-    : goToSlide(index);
-  startAuto();
+
+  if(Math.abs(diff) > 80){
+    diff < 0 ? goToSlide(index + 1) : goToSlide(index - 1);
+  } else {
+    goToSlide(index);
+  }
 });
+
+/* ===== INIT ===== */
+renderBatch(batchStart);
 </script>
 
 </body>
